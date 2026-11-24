@@ -409,6 +409,21 @@ async function checkArticles(client: Client, configs: INotificationConfig[]): Pr
   }
 }
 
+/**
+ * Compare deux versions ("4.2.1" iOS, ou versionCode "42" Android) segment par segment.
+ * 'none' (rien encore publié) est plus ancien que toute version.
+ */
+export function isNewerVersion(candidate: string, current: string): boolean {
+  if (current === 'none') return candidate !== 'none';
+  const a = candidate.split('.').map((n) => parseInt(n, 10) || 0);
+  const b = current.split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff !== 0) return diff > 0;
+  }
+  return false;
+}
+
 async function checkKeepio(client: Client, configs: INotificationConfig[]): Promise<void> {
   const ios = configs.some((c) => c.lastKeepioIosVersion) ? await fetchKeepioIosRelease() : null;
   const android =
@@ -425,7 +440,9 @@ async function checkKeepio(client: Client, configs: INotificationConfig[]): Prom
     for (const { release, roleId, field } of platforms) {
       // Pas de point de départ, erreur de récupération, ou rien de public sur cette plateforme
       if (!config[field] || !release || release === 'none') continue;
-      if (config[field] === release.versionKey) continue;
+      // Pendant la propagation d'une release, le CDN de l'App Store renvoie tantôt la nouvelle
+      // version, tantôt l'ancienne : on n'annonce que si la version est strictement plus récente.
+      if (!isNewerVersion(release.versionKey, config[field]!)) continue;
 
       try {
         await sendToAnnouncements(client, config, roleId, buildKeepioMessage(release));
