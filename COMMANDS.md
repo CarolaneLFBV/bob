@@ -167,10 +167,10 @@ Les fichiers de `src/events/logs/` sont actuellement ignorés par Git ; un dépl
 
 ## 📰 Notifications Articles & Keepio
 
-Bob annonce automatiquement dans le salon des annonces, en mentionnant uniquement le rôle concerné (pas de `@here`) :
-- **Nouvel article** sur carolanelefebvre.com (+ `@🍎・Curious`, le rôle des news Apple) — uniquement à la première publication. Les brouillons, mises à jour et republications ne déclenchent rien (Bob lit le champ `announcedAt` des articles dans la base `portfolio`, vérifiée chaque minute).
-- **Nouvelle version de Keepio iOS** sur l'App Store (+ `@Keepio iOS`) — vérifiée toutes les 10 minutes via l'API iTunes. Le cache d'Apple peut retarder la détection de quelques heures après la sortie.
-- **Nouvelle version de Keepio Android** sur Google Play (+ `@Keepio Android`) — vérifiée toutes les 10 minutes via l'API Google Play Developer, piste **production** uniquement (les tests fermés ne sont pas annoncés). La première mise en production sera annoncée.
+Bob annonce automatiquement dans le salon des annonces, avec `@here` :
+- **Nouvel article** sur carolanelefebvre.com — uniquement à la première publication. Les brouillons, mises à jour et republications ne déclenchent rien (Bob lit le champ `announcedAt` des articles dans la base `portfolio`, vérifiée chaque minute).
+- **Nouvelle version de Keepio iOS** sur l'App Store — vérifiée toutes les 10 minutes via l'API iTunes. Le cache d'Apple peut retarder la détection de quelques heures après la sortie.
+- **Nouvelle version de Keepio Android** sur Google Play — vérifiée toutes les 10 minutes via l'API Google Play Developer, piste **production** uniquement (les tests fermés ne sont pas annoncés). La première mise en production sera annoncée.
 
 **Configuration Android** (`.env.local`) :
 1. Google Cloud Console : activer l'API *Google Play Android Developer*, créer un compte de service et télécharger sa clé JSON.
@@ -185,11 +185,9 @@ Bob annonce automatiquement dans le salon des annonces, en mentionnant uniquemen
 **Sous-commandes** :
 | Sous-commande | Description |
 |---------------|-------------|
-| `enable channel:` | Active les notifications dans ce salon. Rôles utilisés : `@🍎・Curious` (articles), `Keepio iOS` et `Keepio Android` |
+| `enable channel:` | Active les notifications dans ce salon (mention `@here`) |
 | `disable` | Désactive les notifications |
-| `role type: role:` | Change le rôle mentionné pour les articles, Keepio iOS ou Keepio Android |
-| `preview type:` | Affiche la notification du dernier article / de la version iOS ou Android actuelle / l'annonce de lancement, visible par vous seul et sans ping |
-| `announce [channel:]` | Poste l'annonce de lancement (avec @here) expliquant les notifications et renvoyant vers Channels & Roles pour prendre `@🍎・Curious`, Keepio iOS et Keepio Android |
+| `preview type:` | Affiche la notification du dernier article / de la version iOS ou Android actuelle, visible par vous seul et sans ping |
 | `status` | Affiche la configuration |
 
 **Exemples** :
@@ -202,9 +200,8 @@ Bob annonce automatiquement dans le salon des annonces, en mentionnant uniquemen
 
 **Depuis le serveur (sans Discord)** — même logique que `/notif-setup` :
 ```bash
-bun src/scripts/notif-setup-now.ts check [--channel=<id>]   # diagnostic : MongoDB, App Store, Google Play, rôles, permissions
+bun src/scripts/notif-setup-now.ts check [--channel=<id>]   # diagnostic : MongoDB, App Store, Google Play, permissions
 bun src/scripts/notif-setup-now.ts enable --channel=<id>    # activation
-bun src/scripts/notif-setup-now.ts announce --yes           # annonce de lancement (@here)
 ```
 
 ---
@@ -264,7 +261,7 @@ Bob a besoin de ces permissions pour fonctionner correctement :
 - ✅ Ajouter des réactions
 - ✅ Gérer les salons (pour les salons vocaux temporaires)
 - ✅ Gérer les rôles (pour les récompenses de niveaux)
-- ✅ Mentionner @everyone, @here et tous les rôles (pour les notifications d'articles et de Keepio)
+- ✅ Mentionner @everyone et @here (pour les notifications d'articles et de Keepio)
 
 **Intents activés** :
 - ✅ Presence Intent

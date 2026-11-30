@@ -307,33 +307,6 @@ export function buildKeepioMessage(release: KeepioRelease) {
 }
 
 /**
- * Annonce de lancement des notifications articles / Keepio.
- * <id:customize> est le lien natif Discord vers la page "Channels & Roles".
- */
-export function buildFeatureAnnouncement(newsRoleId?: string, keepioIosRoleId?: string, keepioAndroidRoleId?: string) {
-  const role = (id: string | undefined, fallback: string) => (id ? `<@&${id}>` : fallback);
-
-  const embed = new EmbedBuilder()
-    .setColor('#2ECC71')
-    .setTitle('🔔 Nouveau : les notifications Articles & Keepio')
-    .setDescription(
-      'Deux nouvelles notifications arrivent sur le serveur !\n\n' +
-      '📰 **Nouveaux articles**\n' +
-      'Dès que je publie un nouvel article sur mon site (Swift, SwiftUI, iOS…), il est annoncé ici avec un lien direct pour le lire.\n\n' +
-      '🚀 **Mises à jour de Keepio**\n' +
-      'À chaque nouvelle version de Keepio sur l\'App Store ou Google Play, vous recevez les nouveautés et le lien pour la télécharger.\n\n' +
-      '**Comment les recevoir ?**\n' +
-      'Rendez-vous dans <id:customize> et choisissez :\n' +
-      `• ${role(newsRoleId, '🍎・Curious')} pour être notifié des nouveaux articles\n` +
-      `• ${role(keepioIosRoleId, 'Keepio iOS')} pour les mises à jour de Keepio sur iPhone et iPad\n` +
-      `• ${role(keepioAndroidRoleId, 'Keepio Android')} pour la sortie et les mises à jour de Keepio sur Android`
-    )
-    .setTimestamp();
-
-  return { content: '@here', embeds: [embed] };
-}
-
-/**
  * Pose les points de départ (dernier article, versions Keepio) s'ils manquent :
  * seules les publications postérieures seront annoncées. Renvoie les avertissements.
  */
@@ -363,13 +336,11 @@ export async function primeNotificationCursors(config: INotificationConfig): Pro
 }
 
 /**
- * Envoie une notification dans le salon des annonces. Seul le rôle donné est mentionné :
- * on ne ping que les membres qui ont choisi ce type de notification (pas de @here).
+ * Envoie une notification dans le salon des annonces, avec @here
  */
 async function sendToAnnouncements(
   client: Client,
   config: INotificationConfig,
-  roleId: string | undefined,
   message: ReturnType<typeof buildArticleMessage>
 ): Promise<void> {
   if (!config.channelId) return;
@@ -381,9 +352,9 @@ async function sendToAnnouncements(
   }
 
   await channel.send({
-    ...(roleId ? { content: `<@&${roleId}>` } : {}),
+    content: '@here',
     ...message,
-    allowedMentions: { parse: [], roles: roleId ? [roleId] : [] },
+    allowedMentions: { parse: ['everyone'] },
   });
 }
 
@@ -396,7 +367,7 @@ async function checkArticles(client: Client, configs: INotificationConfig[]): Pr
 
     for (const article of articles) {
       try {
-        await sendToAnnouncements(client, config, config.newsRoleId, buildArticleMessage(article));
+        await sendToAnnouncements(client, config, buildArticleMessage(article));
         console.log(`📰 Sent new article notification: ${article.slug} (guild ${config.guildId})`);
       } catch (error) {
         console.error(`Error sending article notification ${article.slug}:`, error);
@@ -433,11 +404,11 @@ async function checkKeepio(client: Client, configs: INotificationConfig[]): Prom
 
   for (const config of configs) {
     const platforms = [
-      { release: ios, roleId: config.keepioIosRoleId, field: 'lastKeepioIosVersion' as const },
-      { release: android, roleId: config.keepioAndroidRoleId, field: 'lastKeepioAndroidVersion' as const },
+      { release: ios, field: 'lastKeepioIosVersion' as const },
+      { release: android, field: 'lastKeepioAndroidVersion' as const },
     ];
 
-    for (const { release, roleId, field } of platforms) {
+    for (const { release, field } of platforms) {
       // Pas de point de départ, erreur de récupération, ou rien de public sur cette plateforme
       if (!config[field] || !release || release === 'none') continue;
       // Pendant la propagation d'une release, le CDN de l'App Store renvoie tantôt la nouvelle
@@ -445,7 +416,7 @@ async function checkKeepio(client: Client, configs: INotificationConfig[]): Prom
       if (!isNewerVersion(release.versionKey, config[field]!)) continue;
 
       try {
-        await sendToAnnouncements(client, config, roleId, buildKeepioMessage(release));
+        await sendToAnnouncements(client, config, buildKeepioMessage(release));
         console.log(`🚀 Sent Keepio ${release.platform} ${release.version} notification (guild ${config.guildId})`);
       } catch (error) {
         console.error(`Error sending Keepio ${release.platform} notification:`, error);

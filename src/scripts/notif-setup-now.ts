@@ -5,7 +5,6 @@
  * Usage :
  *   bun src/scripts/notif-setup-now.ts check [--channel=<id>]   Diagnostic complet, ne modifie rien
  *   bun src/scripts/notif-setup-now.ts enable --channel=<id>    Active les notifications dans ce salon
- *   bun src/scripts/notif-setup-now.ts announce --yes           Poste l'annonce de lancement (@here)
  */
 import { Client, GatewayIntentBits, PermissionFlagsBits } from 'discord.js';
 import type { GuildBasedChannel } from 'discord.js';
@@ -17,24 +16,15 @@ import {
   fetchKeepioAndroidRelease,
   isKeepioAndroidConfigured,
   primeNotificationCursors,
-  buildFeatureAnnouncement,
 } from '../services/contentNotifier';
-import { APPLE_NEWS_CURIOUS_ROLE_ID } from '../config/appleNews';
-import { KEEPIO_IOS_ROLE_ID, KEEPIO_ANDROID_ROLE_ID } from '../config/notifications';
 
 const GUILD_ID = '1390017627715403776';
-
-const ROLES = [
-  { label: 'Articles (🍎・Curious)', id: APPLE_NEWS_CURIOUS_ROLE_ID },
-  { label: 'Keepio iOS', id: KEEPIO_IOS_ROLE_ID },
-  { label: 'Keepio Android', id: KEEPIO_ANDROID_ROLE_ID },
-];
 
 const REQUIRED_PERMISSIONS = [
   { label: 'Voir le salon', flag: PermissionFlagsBits.ViewChannel },
   { label: 'Envoyer des messages', flag: PermissionFlagsBits.SendMessages },
   { label: 'Intégrer des liens', flag: PermissionFlagsBits.EmbedLinks },
-  { label: 'Mentionner @everyone, @here et tous les rôles', flag: PermissionFlagsBits.MentionEveryone },
+  { label: 'Mentionner @everyone et @here', flag: PermissionFlagsBits.MentionEveryone },
 ];
 
 let failures = 0;
@@ -85,14 +75,6 @@ async function check(client: Client<true>) {
     else fail('API Google Play inaccessible (voir les logs ci-dessus)');
   }
 
-  console.log('\n🎭 Rôles');
-  const roles = await guild.roles.fetch();
-  for (const { label, id } of ROLES) {
-    const role = roles.get(id);
-    if (role) ok(`${label} → @${role.name}${role.mentionable ? '' : ' (non mentionnable : nécessite la permission de mentionner tous les rôles)'}`);
-    else fail(`${label} → rôle ${id} introuvable`);
-  }
-
   const config = await NotificationConfig.findOne({ guildId: GUILD_ID });
   const channelId = arg('channel') ?? config?.channelId;
 
@@ -127,43 +109,18 @@ async function enable(client: Client<true>) {
   const channel = await guild.channels.fetch(channelId).catch(() => null);
   if (!channel?.isSendable()) throw new Error(`Salon ${channelId} introuvable ou non textuel`);
 
-  const roles = await guild.roles.fetch();
   const config =
     (await NotificationConfig.findOne({ guildId: GUILD_ID })) ?? new NotificationConfig({ guildId: GUILD_ID });
 
   config.enabled = true;
   config.channelId = channel.id;
-  config.newsRoleId = roles.get(config.newsRoleId ?? APPLE_NEWS_CURIOUS_ROLE_ID)?.id;
-  config.keepioIosRoleId = roles.get(config.keepioIosRoleId ?? KEEPIO_IOS_ROLE_ID)?.id;
-  config.keepioAndroidRoleId = roles.get(config.keepioAndroidRoleId ?? KEEPIO_ANDROID_ROLE_ID)?.id;
 
   const warnings = await primeNotificationCursors(config);
   await config.save();
 
   console.log(`\n✅ Notifications activées dans #${channel.name}`);
-  console.log(`   Rôles : articles=${config.newsRoleId ?? '❌'} iOS=${config.keepioIosRoleId ?? '❌'} Android=${config.keepioAndroidRoleId ?? '❌'}`);
   console.log(`   Points de départ : article=${config.lastArticleAnnouncedAt?.toISOString()} iOS=${config.lastKeepioIosVersion} Android=${config.lastKeepioAndroidVersion ?? '—'}`);
   for (const w of warnings) console.log(`   ${w}`);
-}
-
-async function announce(client: Client<true>) {
-  if (!process.argv.includes('--yes')) throw new Error('Ajoutez --yes pour confirmer (poste un message avec @here)');
-
-  const config = await NotificationConfig.findOne({ guildId: GUILD_ID });
-  if (!config?.enabled || !config.channelId) throw new Error('Notifications non activées : lancez d\'abord "enable"');
-
-  const channel = await client.channels.fetch(config.channelId);
-  if (!channel?.isSendable()) throw new Error(`Salon ${config.channelId} introuvable`);
-
-  const message = await channel.send({
-    ...buildFeatureAnnouncement(
-      config.newsRoleId ?? APPLE_NEWS_CURIOUS_ROLE_ID,
-      config.keepioIosRoleId ?? KEEPIO_IOS_ROLE_ID,
-      config.keepioAndroidRoleId ?? KEEPIO_ANDROID_ROLE_ID
-    ),
-    allowedMentions: { parse: ['everyone'] },
-  });
-  console.log(`\n✅ Annonce postée · message ${message.id}`);
 }
 
 async function main() {
@@ -172,9 +129,9 @@ async function main() {
   }
 
   const action = process.argv[2];
-  const actions = { check, enable, announce } as const;
+  const actions = { check, enable } as const;
   if (!action || !(action in actions)) {
-    throw new Error('Action attendue : check | enable | announce');
+    throw new Error('Action attendue : check | enable');
   }
 
   await mongoose.connect(process.env.MONGODB_URI);
