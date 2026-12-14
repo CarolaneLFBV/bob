@@ -4,23 +4,10 @@ Bot Discord communautaire développé avec TypeScript, Bun et MongoDB.
 
 ## ✨ Fonctionnalités
 
-### 🎉 Système de Bienvenue
-- Messages de bienvenue personnalisés avec embeds
-- Variables dynamiques : `{user}`, `{user.mention}`, `{server}`, `{memberCount}`
-- Configuration par serveur via `/welcome-setup`
-- Avatar de l'utilisateur et compteur de membres
-- Images personnalisables et couleurs d'embed
-
-### 🎤 Salons vocaux temporaires
-- Création automatique d'un salon en rejoignant le salon dédié
-- Déplacement du membre dans son salon et suppression lorsque le salon est vide
-- Limite de participants réglable par le créateur avec `/voice-limit`
-
-### 🏆 Niveaux et classements
-- XP gagnés grâce aux messages, avec délai configurable entre deux gains
-- Rôles récompenses et annonces de passage de niveau
-- `/rank`, `/leaderboard xp` et `/leaderboard messages`
-- Les totaux d'XP déjà acquis sont conservés
+### 🤖 Botty, le persona
+- Répond aux tags avec un personnage de « bully » pince-sans-rire, généré par un LLM local (MLX) sur le Mac
+- Deuxième instance du même bot : `bun run dev:clone` (`BOT_MODE=clone`), le VPS garde les notifications
+- Mémoire courte par membre (`/botty-memoire`) et mode sérieux `[off]` réservé à Okeep
 
 ### 📰 Veilles quotidiennes
 - Tech Watch : Ars Technica, TechCrunch, Lobsters et GitHub Trending
@@ -97,23 +84,6 @@ bun run start
 ```
 
 ## 📖 Utilisation
-
-### Configuration du système de bienvenue
-
-```
-/welcome-setup
-  channel: #bienvenue
-  title: "Bienvenue {user} sur {server} !"
-  description: "Tu es le membre #{memberCount} 🎉"
-  color: #5865F2
-  mention: true
-```
-
-**Variables disponibles** :
-- `{user}` : Nom d'utilisateur
-- `{user.mention}` : Mention de l'utilisateur
-- `{server}` : Nom du serveur
-- `{memberCount}` : Nombre total de membres
 
 ## 🏗️ Structure du projet
 

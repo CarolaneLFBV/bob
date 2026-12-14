@@ -80,9 +80,8 @@ bun run deploy
 
 Vous devriez voir :
 ```
-✅ Loaded command: welcome-setup
-✅ Loaded command: voice-setup
-✅ Successfully deployed 10 global commands!
+✅ Loaded command: notif-setup
+✅ Successfully deployed N global commands!
 ```
 
 ### 3. Lancer le bot
@@ -94,32 +93,25 @@ bun run dev
 Vous devriez voir :
 ```
 ✅ MongoDB connected successfully
-✅ Loaded 10 commands
+✅ Loaded N commands
 ✅ Logged in as YourBot#1234
 ```
 
 ## Étape 4 : Configuration sur Discord
 
-### Configurer le système de bienvenue
+### Activer les notifications
 
-1. Créez un canal texte `#bienvenue` sur votre serveur
-2. Utilisez la commande :
 ```
-/welcome-setup
-  channel: #bienvenue
-  title: Bienvenue {user} !
-  description: Bienvenue sur **{server}** ! Tu es le membre #{memberCount} 🎉
-  color: #5865F2
-  mention: true
+/notif-setup enable channel:#annonces
 ```
 
 ## ✅ Test du bot
 
-### Tester le système de bienvenue
+### Tester les notifications
 
-1. Créez un compte Discord secondaire (ou demandez à un ami)
-2. Invitez ce compte sur votre serveur de test
-3. Le message de bienvenue devrait apparaître dans `#bienvenue`
+```
+/notif-setup preview type:Dernier article
+```
 
 ## 🐛 Dépannage
 
@@ -135,17 +127,10 @@ Vous devriez voir :
 - Attendez quelques minutes (Discord peut mettre du temps à synchroniser)
 - Vérifiez que le bot a les permissions "applications.commands"
 
-### Le message de bienvenue ne s'envoie pas
-
-- Vérifiez que l'intent "Server Members" est activé dans le Discord Developer Portal
-- Vérifiez que la configuration existe avec `/welcome-setup`
-- Vérifiez que le canal existe toujours
-
 ## 📚 Prochaines étapes
 
 Votre bot est maintenant fonctionnel ! Vous pouvez :
 
-- Personnaliser les messages de bienvenue
 - Ajouter plus de commandes dans `src/commands/`
 - Ajouter des événements dans `src/events/`
 - Implémenter le système de stats (nombre de messages, top emotes)

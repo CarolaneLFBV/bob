@@ -73,9 +73,10 @@ This single event handler manages ALL user interactions:
 
 All models use `guildId` as the primary identifier to support multi-server deployments:
 
-- **WelcomeConfig** - Welcome message settings (one per guild)
-  - `guildId: string` (unique)
-  - Dynamic variable support: `{user}`, `{user.mention}`, `{server}`, `{memberCount}`
+- **NotificationConfig** - Article / Keepio release announcements (one per guild)
+- **LogConfig** - Activity logs settings (handlers live in the git-ignored `src/events/logs/` on the VPS)
+- **CloneProfile** - Botty persona: owner facts, style guide and message samples (one per owner)
+- **UserMemory** - Botty's short notes and recent replies per member (`guildId` + `userId`)
 
 **MongoDB Connection:** Auto-loads from `MONGODB_URI` environment variable. Supports both local MongoDB and MongoDB Atlas cloud.
 
@@ -97,7 +98,7 @@ The bot requires these gateway intents (`src/index.ts:30-34`):
 
 ```typescript
 GatewayIntentBits.Guilds          // Required for basic guild operations
-GatewayIntentBits.GuildMembers    // Required for welcome messages (guildMemberAdd event)
+GatewayIntentBits.GuildMembers    // Required for member join/leave logs
 GatewayIntentBits.GuildMessages   // Required for message operations
 ```
 
@@ -106,18 +107,13 @@ GatewayIntentBits.GuildMessages   // Required for message operations
 
 If intents are not enabled, the bot will throw "Used disallowed intents" error on startup.
 
-### Variable Replacement System
+### Botty persona (local LLM)
 
-Welcome messages support dynamic variables (`src/utils/embeds.ts:replaceVariables`):
+The same bot runs as two instances with the same token (`src/utils/botMode.ts`):
+- **main** (VPS, default): notifications, schedulers, every command except `/clone` and `/botty-memoire`
+- **clone** (`bun run dev:clone` on the Mac): only mentions (`src/events/guild/cloneMention.ts`), `/clone` and `/botty-memoire`
 
-```typescript
-{user}          → username (e.g., "JohnDoe")
-{user.mention}  → user ping (e.g., "<@123456789>")
-{server}        → guild name (e.g., "My Server")
-{memberCount}   → total member count (e.g., "42")
-```
-
-Variables are replaced at runtime in both title and description fields.
+Each instance ignores what belongs to the other **without replying**, otherwise both race to answer the same interaction. The LLM is an OpenAI-compatible server (`LLM_URL`, MLX in `~/Developer/keepos/clone-llm`). Prompt-injection guards live in `src/services/cloneGuard.ts`.
 
 ### Color Palette
 
@@ -225,7 +221,7 @@ export default {
 
 **Getting Guild Configuration:**
 ```typescript
-const config = await WelcomeConfig.findOne({ guildId: interaction.guildId });
+const config = await NotificationConfig.findOne({ guildId: interaction.guildId });
 if (!config) {
   return interaction.editReply({
     embeds: [createErrorEmbed('Erreur', 'Système non configuré.')],

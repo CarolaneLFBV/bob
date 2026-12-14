@@ -1,16 +1,4 @@
-import { EmbedBuilder, GuildMember } from 'discord.js';
-
-/**
- * Replace variables in text with dynamic values
- */
-export function replaceVariables(text: string, member: GuildMember): string {
-  return text
-    .replace(/{user}/g, member.user.username)
-    .replace(/{user\.mention}/g, `<@${member.id}>`)
-    .replace(/{server}/g, member.guild.name)
-    .replace(/{memberCount}/g, member.guild.memberCount.toString())
-    .replace(/{user\.tag}/g, member.user.tag);
-}
+import { EmbedBuilder } from 'discord.js';
 
 /**
  * Create a success embed

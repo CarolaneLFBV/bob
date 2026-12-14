@@ -8,10 +8,6 @@
  */
 import { REST, Routes, ChannelType } from 'discord.js';
 import mongoose from 'mongoose';
-import { WelcomeConfig } from '../database/models/WelcomeConfig';
-import { LevelConfig } from '../database/models/LevelConfig';
-import { UserLevel } from '../database/models/UserLevel';
-import { VoiceConfig } from '../database/models/VoiceConfig';
 import { LogConfig } from '../database/models/LogConfig';
 
 const GUILD_ID = '1390017627715403776';
@@ -153,30 +149,6 @@ async function main() {
 
   // ─── 4. Stats des features bot ───
   console.log('🤖 USAGE DES FEATURES BOT\n');
-
-  const welcomeCfg = await WelcomeConfig.findOne({ guildId: GUILD_ID });
-  console.log(
-    `   Welcome : ${
-      welcomeCfg ? (welcomeCfg.enabled ? `✅ actif (canal <#${welcomeCfg.channelId}>)` : '⚠️ configuré mais désactivé') : '❌ non configuré'
-    }`
-  );
-
-  const levelCfg = await LevelConfig.findOne({ guildId: GUILD_ID });
-  console.log(
-    `   Levels  : ${
-      levelCfg ? (levelCfg.enabled ? '✅ actif' : '⚠️ configuré mais désactivé') : '❌ non configuré'
-    }`
-  );
-
-  const levelCount = await UserLevel.countDocuments({ guildId: GUILD_ID });
-  if (levelCount > 0) {
-    const topLevels = await UserLevel.find({ guildId: GUILD_ID }).sort({ xp: -1 }).limit(5);
-    console.log(`   └─ ${levelCount} membres avec XP`);
-    console.log(`      Top 5 : ${topLevels.map(l => `<@${l.userId}> (lvl ${l.level})`).join(', ')}`);
-  }
-
-  const voiceCfg = await VoiceConfig.findOne({ guildId: GUILD_ID });
-  console.log(`   Voice JTC : ${voiceCfg ? '✅ actif' : '❌ non configuré'}`);
 
   const logCfg = await LogConfig.findOne({ guildId: GUILD_ID });
   console.log(`   Logs : ${logCfg ? '✅ actif' : '❌ non configuré'}`);

@@ -4,145 +4,32 @@ Documentation complète de toutes les commandes disponibles pour Bob.
 
 ---
 
-## 🎉 Système de Bienvenue
+## 🤖 Botty, le persona (LLM local)
 
-### `/welcome-setup`
-**Créer ou reconfigurer complètement le système de bienvenue**
+Quand on tague Botty, il répond avec son personnage : un « Directeur Général du Serveur » autoproclamé, froid et pince-sans-rire, qui clashe sur ce que la personne vient de dire. Les réponses sont générées par un modèle tournant en local sur le Mac d'Okeep : si le Mac est éteint, Botty ignore les tags (les notifications continuent depuis le VPS).
 
-**Permissions requises** : Gérer le serveur
+Garde-fous : pas de mentions ni de liens, pas de code (juste une piste pour les questions tech), pas d'attaques sur l'identité des gens, limite de 30 tags par heure et par personne.
 
-**Options** :
-| Option | Type | Requis | Description |
-|--------|------|--------|-------------|
-| `channel` | Canal | ✅ Oui | Canal où envoyer les messages de bienvenue |
-| `title` | Texte | ❌ Non | Titre du message (défaut: "Bienvenue {user} !") |
-| `description` | Texte | ❌ Non | Description du message |
-| `color` | Texte | ❌ Non | Couleur de l'embed en hexadécimal (ex: #2ECC71) |
-| `image` | Texte | ❌ Non | URL de l'image de fond |
-| `mention` | Booléen | ❌ Non | Mentionner l'utilisateur dans le message |
-| `enabled` | Booléen | ❌ Non | Activer ou désactiver le système |
+**Mot-clé `[off]`** (Okeep uniquement) : `@Botty [off] ta question` → réponse sérieuse, hors personnage.
 
-**Variables disponibles** :
-- `{user}` - Nom d'utilisateur
-- `{user.mention}` - Mention de l'utilisateur (@User)
-- `{server}` - Nom du serveur
-- `{memberCount}` - Nombre total de membres
+### `/botty-memoire`
+Botty retient de courtes notes sur chaque personne qui le tague, pour varier ses réponses.
 
-**Exemples** :
-```
-/welcome-setup
-  channel: #🛬・aeroport
-  title: {user} vient d'atterrir ! ✈️
-  description: Bienvenue ! Tu es le passager #{memberCount} 🎉
-  color: #2ECC71
-  mention: true
-```
+| Option | Description |
+|---|---|
+| *(aucune)* | Affiche ce que Botty sait de toi (visible par toi seul·e), avec un bouton pour tout effacer |
+| `membre:` | Okeep uniquement : voir ou effacer la mémoire d'un autre membre |
 
----
+### `/clone`
+**Permissions requises** : Gérer le serveur (et réservé à Okeep)
 
-### `/welcome-edit`
-**Modifier la configuration existante**
-
-**Permissions requises** : Gérer le serveur
-
-**Options** :
-| Option | Type | Requis | Description |
-|--------|------|--------|-------------|
-| `channel` | Canal | ❌ Non | Nouveau canal de bienvenue |
-| `title` | Texte | ❌ Non | Nouveau titre |
-| `description` | Texte | ❌ Non | Nouvelle description |
-| `color` | Texte | ❌ Non | Nouvelle couleur (format hex) |
-| `image` | Texte | ❌ Non | Nouvelle URL d'image |
-| `mention` | Booléen | ❌ Non | Modifier la mention utilisateur |
-| `enabled` | Booléen | ❌ Non | Activer/désactiver |
-
-**Utilisation** :
-- Seuls les paramètres renseignés seront modifiés
-- Les autres paramètres restent inchangés
-- Parfait pour modifier juste un ou deux éléments
-
-**Exemples** :
-```
-# Changer seulement la couleur
-/welcome-edit color:#1ABC9C
-
-# Changer le titre et désactiver les mentions
-/welcome-edit
-  title: Nouveau titre
-  mention: false
-
-# Changer l'image
-/welcome-edit image:https://i.imgur.com/exemple.png
-```
-
----
-
-### `/welcome-toggle`
-**Activer ou désactiver rapidement le système de bienvenue**
-
-**Permissions requises** : Gérer le serveur
-
-**Options** : Aucune
-
-**Comportement** :
-- Si activé → désactive
-- Si désactivé → active
-- Toggle simple en un clic
-
-**Exemples** :
-```
-/welcome-toggle
-```
-
----
-
-### `/welcome-view`
-**Voir la configuration actuelle du système de bienvenue**
-
-**Permissions requises** : Gérer le serveur
-
-**Options** : Aucune
-
-**Affiche** :
-- ✅ Statut (activé/désactivé)
-- 📍 Canal configuré
-- 💬 Titre et description actuels
-- 🎨 Couleur de l'embed
-- 🖼️ Image configurée (si définie)
-- 📢 Mention activée ou non
-
-**Exemples** :
-```
-/welcome-view
-```
-
----
-
-## 🎤 Salons vocaux temporaires
-
-- `/voice-setup category:<catégorie> [user-limit:<0–99>]` : crée le salon « Créer un salon temporaire ». Permission : Gérer le serveur.
-- Rejoindre ce salon crée un salon personnel et y déplace le membre. Le salon est supprimé lorsqu'il est vide.
-- `/voice-limit [limite:<0–99>]` : modifie la capacité de son salon temporaire. Réservé à son créateur ; 0 ou aucune valeur signifie illimité.
-
----
-
-## 🏆 Niveaux et classements
-
-L'XP est attribuée pour les messages, avec un délai entre deux gains. Les totaux d'XP déjà acquis sont conservés.
-
-- `/rank [user:<membre>]` : niveau, XP, progression et rang.
-- `/leaderboard xp [page:<numéro>]` : classement par XP.
-- `/leaderboard messages [page:<numéro>]` : classement des messages comptabilisés par le système de niveaux.
-
-Configuration via `/level-setup` (permission : Gérer le serveur) :
-
-- `enable` / `disable` : activer ou désactiver les niveaux.
-- `channel [channel:<salon>]` : choisir le salon d'annonce ; sans option, le salon du message est utilisé.
-- `xp [message_min:<nombre>] [message_max:<nombre>] [cooldown:<secondes>]` : régler les gains et leur délai.
-- `reward level:<niveau> role:<rôle>` / `remove-reward level:<niveau>` : gérer les récompenses.
-- `ignore-channel channel:<salon>` / `ignore-role role:<rôle>` : ajouter ou retirer une exclusion.
-- `message message:<texte>` : personnaliser l'annonce avec `{user}` et `{level}`.
-- `view` : consulter la configuration.
+| Sous-commande | Description |
+|---|---|
+| `interview` | Questions pour donner de la matière à Botty sur Okeep |
+| `note texte:` | Ajouter une info sur Okeep |
+| `oublier numero:` | Supprimer une info |
+| `profil` | Voir le profil enregistré |
+| `toggle actif:` | Couper ou réactiver les réponses de Botty (ouvert aux gestionnaires du serveur) |
 
 ---
 
@@ -211,7 +98,7 @@ bun src/scripts/notif-setup-now.ts enable --channel=<id>    # activation
 Palette "Nature Fresh" utilisée par Bob :
 
 ```
-#2ECC71  Vert Émeraude    → Succès, bienvenue
+#2ECC71  Vert Émeraude    → Succès
 #27AE60  Vert Sapin       → Confirmation
 #1ABC9C  Turquoise        → Informations
 #16A085  Sarcelle         → Info secondaire
@@ -222,28 +109,6 @@ Palette "Nature Fresh" utilisée par Bob :
 #2980B9  Bleu Océan       → Informations
 #ECF0F1  Blanc Nuage      → Neutre
 ```
-
----
-
-## 💡 Astuces et Bonnes Pratiques
-
-### Pour le Système de Bienvenue
-
-**Utiliser les variables** :
-```
-Titre: Bienvenue {user} sur {server} !
-Description: Tu es notre {memberCount}ème membre ! {user.mention}
-```
-
-**Tester avant de valider** :
-- Utilise `/welcome-view` pour voir la config
-- Utilise `/welcome-toggle` pour activer/désactiver temporairement
-- Modifie avec `/welcome-edit` plutôt que tout refaire
-
-**Personnalisation** :
-- Utilise des emojis dans le titre et la description
-- Adapte la couleur à ton thème de serveur
-- Ajoute une image pour rendre le message plus visuel
 
 ---
 
@@ -259,13 +124,11 @@ Bob a besoin de ces permissions pour fonctionner correctement :
 - ✅ Lire l'historique des messages
 - ✅ Utiliser des emojis externes
 - ✅ Ajouter des réactions
-- ✅ Gérer les salons (pour les salons vocaux temporaires)
-- ✅ Gérer les rôles (pour les récompenses de niveaux)
 - ✅ Mentionner @everyone et @here (pour les notifications d'articles et de Keepio)
 
 **Intents activés** :
 - ✅ Presence Intent
-- ✅ Server Members Intent (crucial pour le système de bienvenue)
+- ✅ Server Members Intent (journaux d'arrivées et de départs)
 - ✅ Message Content Intent
 
 ---
@@ -276,12 +139,6 @@ Bob a besoin de ces permissions pour fonctionner correctement :
 - Attends quelques minutes (Discord peut prendre du temps)
 - Vérifie que Bob a la permission "Utiliser les commandes slash"
 - Relance `bun run deploy` si nécessaire
-
-### Le système de bienvenue ne fonctionne pas
-- Vérifie avec `/welcome-view` que le système est activé
-- Assure-toi que le canal existe toujours
-- Vérifie que "Server Members Intent" est activé dans le Developer Portal
-- Vérifie que Bob a la permission d'envoyer des messages dans le canal
 
 ## 📚 Ressources
 
