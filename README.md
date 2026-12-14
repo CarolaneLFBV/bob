@@ -14,7 +14,7 @@ Bot Discord communautaire développé avec TypeScript, Bun et MongoDB.
 - Apple News : MacRumors, 9to5Mac et Apple Newsroom
 - Publication à 9 h, heure de Paris ; salons définis dans `src/config/`
 
-La commande `/logs-setup` configure les journaux d’activité. Les gestionnaires présents dans `src/events/logs/` sur cette installation sont ignorés par Git : ils doivent être conservés lors du déploiement. Certains événements nécessitent les intents Discord correspondants.
+Les journaux d’activité se configurent directement sur le VPS (`LogConfig` dans MongoDB). Les gestionnaires présents dans `src/events/logs/` sur cette installation sont ignorés par Git : ils doivent être conservés lors du déploiement. Certains événements nécessitent les intents Discord correspondants.
 Voir [COMMANDS.md](COMMANDS.md) pour le détail des commandes.
 
 ## 🚀 Installation
@@ -90,7 +90,7 @@ bun run start
 ```
 discord-bot/
 ├── src/
-│   ├── commands/admin/          # Commandes admin
+│   ├── commands/clone/          # /clone et /botty-memoire
 │   ├── events/                  # Gestionnaires d'événements
 │   ├── handlers/                # Chargeurs
 │   ├── database/                # MongoDB + Mongoose

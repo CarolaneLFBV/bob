@@ -1,6 +1,6 @@
 /**
  * Vérifie / active les notifications Articles & Keepio sans passer par Discord
- * (équivalent de /notif-setup). Ouvre sa propre connexion : aucun impact sur le bot PM2.
+ * (remplace l'ancienne commande /notif-setup). Ouvre sa propre connexion : aucun impact sur le bot PM2.
  *
  * Usage :
  *   bun src/scripts/notif-setup-now.ts check [--channel=<id>]   Diagnostic complet, ne modifie rien

@@ -360,7 +360,7 @@ async function sendToAnnouncements(
 
 async function checkArticles(client: Client, configs: INotificationConfig[]): Promise<void> {
   for (const config of configs) {
-    // Le curseur est initialisé par /notif-setup : sans lui, on ne rattrape pas l'historique
+    // Le curseur est initialisé par notif-setup-now.ts : sans lui, on ne rattrape pas l'historique
     if (!config.lastArticleAnnouncedAt) continue;
 
     const articles = await fetchArticlesAnnouncedAfter(config.lastArticleAnnouncedAt);

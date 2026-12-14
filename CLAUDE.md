@@ -56,7 +56,9 @@ export interface Command {
 ```
 
 Commands are organized by category in `src/commands/<category>/`:
-- `admin/` - Server management commands (require ManageGuild permission)
+- `clone/` - Botty persona commands (`/clone`, owner-only; `/botty-memoire`, for every member)
+
+Server features (notifications, logs) have no slash commands: they are configured on the VPS (scripts in `src/scripts/` or MongoDB).
 
 Each command file exports a default object satisfying the `Command` interface.
 

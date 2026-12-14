@@ -46,7 +46,7 @@ Ces publications n'ont pas de commande slash de configuration.
 
 ## ⚙️ Journaux d’activité
 
-`/logs-setup` permet de configurer un salon, les types d'événements et les exclusions. Les gestionnaires présents sur cette installation couvrent les arrivées/départs, modifications/suppressions de messages, mouvements vocaux, changements de rôles/pseudos et bannissements/débannissements. Leur fonctionnement dépend des intents et permissions Discord nécessaires.
+La configuration (salon, types d'événements, exclusions) est stockée dans MongoDB (`LogConfig`) et se modifie directement sur le VPS : il n'y a plus de commande slash. Les gestionnaires présents sur cette installation couvrent les arrivées/départs, modifications/suppressions de messages, mouvements vocaux, changements de rôles/pseudos et bannissements/débannissements. Leur fonctionnement dépend des intents et permissions Discord nécessaires.
 
 Les fichiers de `src/events/logs/` sont actuellement ignorés par Git ; un déploiement à partir du seul dépôt ne les inclut pas.
 
@@ -62,34 +62,15 @@ Bob annonce automatiquement dans le salon des annonces, avec `@here` :
 **Configuration Android** (`.env.local`) :
 1. Google Cloud Console : activer l'API *Google Play Android Developer*, créer un compte de service et télécharger sa clé JSON.
 2. Play Console → Utilisateurs et autorisations : inviter l'e-mail du compte de service avec l'autorisation *Afficher les informations sur l'application* sur Keepio.
-3. Renseigner `GOOGLE_PLAY_SERVICE_ACCOUNT_FILE` (chemin de la clé JSON, jamais commitée) et `KEEPIO_ANDROID_PACKAGE` (nom de package de Keepio), puis relancer `/notif-setup enable`.
+3. Renseigner `GOOGLE_PLAY_SERVICE_ACCOUNT_FILE` (chemin de la clé JSON, jamais commitée) et `KEEPIO_ANDROID_PACKAGE` (nom de package de Keepio), puis relancer `bun src/scripts/notif-setup-now.ts enable --channel=<id>`.
 
-### `/notif-setup`
-**Configurer les notifications**
-
-**Permissions requises** : Gérer le serveur
-
-**Sous-commandes** :
-| Sous-commande | Description |
-|---------------|-------------|
-| `enable channel:` | Active les notifications dans ce salon (mention `@here`) |
-| `disable` | Désactive les notifications |
-| `preview type:` | Affiche la notification du dernier article / de la version iOS ou Android actuelle, visible par vous seul et sans ping |
-| `status` | Affiche la configuration |
-
-**Exemples** :
-```
-/notif-setup enable channel:#📢・annonces
-/notif-setup preview type:Dernier article
-```
-
-À l'activation, le dernier article et les versions actuelles de Keepio (iOS et Android) sont mémorisés : seules les publications suivantes sont annoncées.
-
-**Depuis le serveur (sans Discord)** — même logique que `/notif-setup` :
+### Configuration (sur le VPS, sans commande slash)
 ```bash
 bun src/scripts/notif-setup-now.ts check [--channel=<id>]   # diagnostic : MongoDB, App Store, Google Play, permissions
 bun src/scripts/notif-setup-now.ts enable --channel=<id>    # activation
 ```
+
+À l'activation, le dernier article et les versions actuelles de Keepio (iOS et Android) sont mémorisés : seules les publications suivantes sont annoncées. Pour désactiver, passer `enabled` à `false` dans `NotificationConfig`.
 
 ---
 

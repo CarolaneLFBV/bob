@@ -80,7 +80,7 @@ bun run deploy
 
 Vous devriez voir :
 ```
-✅ Loaded command: notif-setup
+✅ Loaded command: clone
 ✅ Successfully deployed N global commands!
 ```
 
@@ -101,17 +101,14 @@ Vous devriez voir :
 
 ### Activer les notifications
 
-```
-/notif-setup enable channel:#annonces
+Depuis le serveur (il n'y a pas de commande slash) :
+
+```bash
+bun src/scripts/notif-setup-now.ts check --channel=<id>
+bun src/scripts/notif-setup-now.ts enable --channel=<id>
 ```
 
 ## ✅ Test du bot
-
-### Tester les notifications
-
-```
-/notif-setup preview type:Dernier article
-```
 
 ## 🐛 Dépannage
 
