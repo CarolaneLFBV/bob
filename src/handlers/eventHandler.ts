@@ -2,6 +2,7 @@ import { Client } from 'discord.js';
 import { readdirSync } from 'fs';
 import { join } from 'path';
 import { Event } from '../types/event';
+import { CLONE_MODE_EVENTS, isCloneMode } from '../utils/botMode';
 
 export async function loadEvents(client: Client) {
   const eventsPath = join(__dirname, '../events');
@@ -14,6 +15,8 @@ export async function loadEvents(client: Client) {
     const eventFiles = readdirSync(folderPath).filter(f => f.endsWith('.ts') || f.endsWith('.js'));
 
     for (const file of eventFiles) {
+      if (isCloneMode && !CLONE_MODE_EVENTS.has(file.replace(/\.(ts|js)$/, ''))) continue;
+
       try {
         const eventModule = await import(join(folderPath, file));
         const event: Event = eventModule.default;

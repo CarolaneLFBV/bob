@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
+    "dev:clone": "BOT_MODE=clone bun --watch src/index.ts",
+    "start:clone": "BOT_MODE=clone bun src/index.ts",
     "deploy": "bun src/deploy-commands.ts",
     "deploy:guild": "bun src/deploy-guild.ts",
     "clear:global": "bun src/clear-global.ts",
